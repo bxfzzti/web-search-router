@@ -1,70 +1,43 @@
-# web-search-router
+<div align="center">
 
-> 一个 Skill，解决 AI Agent 所有联网问题。
+# 搜索路由
 
-**7 个工具，4 个 Skills，1 个决策树。** 你说要什么，Agent 自动选最优工具链。
+**找到合适的工具，再去找答案。**
 
-## 为什么需要这个
+为Agent整理搜索与网页读取的工具选择规则。根据任务、站点和已有工具决定下一步。
 
-默认的 AI Agent 联网工具一堆问题：
-- `web_search` 绑死一个搜索引擎，挂了就瞎
-- `web_fetch` 遇微信/Cloudflare 必死
-- 翻墙工具只管浏览器，服务器端请求不走
-- 不知道该用搜索 API 还是爬虫还是浏览器
+[项目介绍](https://bxfzzti.github.io/web-search-router/) · [个人项目集](https://bxfzzti.github.io/) · [完整技术说明](README.technical.md)
 
-这个 Skill 把 7 个工具的路由逻辑写死了，Agent 不用思考"用哪个"，直接按规则执行。
+</div>
 
-## 安装
+## 可以做什么
 
-```bash
-# 把 SKILL.md 放到你的 Agent skills 目录
-cp SKILL.md ~/.openclaw/workspace/skills/web-search-router/
+- **区分搜索与阅读**：先判断是在找信息，还是已经有一个要读取的URL。
+- **按来源选工具**：通用搜索、平台工具、正文提取与浏览器分工。
+- **把环境说清楚**：检查工具是否存在、端点是否可用，失败时明确说明。
 
-# 需要的基础设施（一次性配置）
-# 1. CDP headless Chrome（开机自启）
-# 2. ClashX/翻墙工具（系统代理或增强模式）
-# 3. Python 3.10+（Scrapling 需要）
-# 4. Node.js 22+（CDP proxy 需要）
+## 怎么开始
+
+1. 完整读取根目录SKILL.md，先检查其中的环境假设。
+2. 将浏览器端点、工具名称和可用性调整为自己的环境。
+3. 用一个公开网页验证路由；需要权限或验证时由用户处理。
+
+把下面的说明交给支持读取仓库的 Agent：
+
+```text
+请阅读 https://github.com/bxfzzti/web-search-router 的 SKILL.md，先检查它假设的工具与浏览器端点在我环境中是否存在，列出缺项和需要调整的配置。不要直接执行文档中的安装命令，不绕过访问权限或验证码，不把读取失败说成已读取。
 ```
 
-## 架构
+## 当前范围
 
-```
-你说"搜/查/读/看 XX"
-        │
-        ├── 搜信息
-        │     ├── 中文/国内 → CDP 百度
-        │     ├── 海外/技术 → CDP Google
-        │     └── 平台原生 → Agent Reach (Twitter/B站/小红书)
-        │
-        └── 读 URL
-              ├── 微信 → CDP（已知必拦）
-              ├── Cloudflare → CDP（已知403）
-              └── 其他 → web_fetch → markdown.new → r.jina.ai → CDP
-```
+原始规则包含特定本地端口、工具和历史站点行为，必须按环境核验。它不保证读取所有网页，也不提供绕过访问控制的能力。本介绍页不代用户发起搜索或抓取。
 
-## 工具矩阵
+## 数据与隐私
 
-| 层 | 搜 | 看 | 抓 |
-|---|---|---|---|
-| 通用 | CDP Google/百度 | web_fetch | Scrapling |
-| 加速 | — | markdown.new / r.jina.ai | — |
-| 平台 | Agent Reach | Agent Reach | CDP @ 3456 |
+只展示工具路由思路；真实调用遵守所用工具的权限与数据规则。
 
-## 依赖的 Skills
+## 开发与进一步说明
 
-- **Web Access** — 通用联网哲学
-- **web-search-router**（本项目）— 环境特化路由
-- **Scrapling** — Python 爬虫框架
-- **Agent Reach** — Twitter/B站/小红书
+Skill入口为根目录[SKILL.md](SKILL.md)。原文件中端口、依赖及站点行为是历史环境设定，安装前逐项核验。本次公开部署仅为site/介绍页，不启动浏览器代理或抓取服务。
 
-## 设计哲学
-
-我们遵循 Web Access 的核心理念：
-1. 不给 Agent 写步骤，写策略哲学
-2. 补充必要的事实说明（惰性知识）
-3. 通过已知站点行为表跳过无效工具
-
-## License
-
-MIT
+原版详细使用方法、目录和技术说明完整保存在 [README.technical.md](README.technical.md)。
